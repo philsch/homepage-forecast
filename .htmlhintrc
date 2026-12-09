@@ -1,0 +1,19 @@
+{
+  "doctype-first": true,
+  "doctype-html5": true,
+  "html-lang-require": true,
+  "head-script-disabled": false,
+  "title-require": true,
+  "tagname-lowercase": true,
+  "tag-pair": true,
+  "tag-self-close": false,
+  "empty-tag-not-self-closed": true,
+  "attr-lowercase": ["viewBox", "preserveAspectRatio"],
+  "attr-value-double-quotes": true,
+  "attr-no-duplication": true,
+  "id-unique": true,
+  "src-not-empty": true,
+  "alt-require": true,
+  "spec-char-escape": true,
+  "inline-script-disabled": false
+}

@@ -1,0 +1,8 @@
+{
+  "extends": "stylelint-config-standard",
+  "overrides": [{ "files": ["**/*.html"], "customSyntax": "postcss-html" }],
+  "rules": {
+    "comment-empty-line-before": null,
+    "rule-empty-line-before": null
+  }
+}

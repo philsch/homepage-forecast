@@ -42,6 +42,16 @@ every 30 minutes; Open-Meteo sees the coordinates and your IP address.
 The page is just `index.html`. To serve it yourself instead, put that file on
 any static web server and use its URL in `src`, keeping the `#` settings.
 
+## Development
+
+The page needs no build. To check it with ESLint (script), Stylelint (CSS) and
+HTMLHint (markup), as GitHub Actions does for every pull request:
+
+```sh
+npm ci
+npm run lint
+```
+
 ## Data
 
 Weather data by [Open-Meteo](https://open-meteo.com/), licensed under
