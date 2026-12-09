@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecast</title>
+<style>
+  /* Sized for gethomepage's iframe widget with classes h-96 (384 px) in a
+     dashboard column.
+     Transparent background: the widget's tile shows through. */
+  /* The seven day rows share whatever height is left, so the page fills the
+     frame and a longer summary or wrapped legend still fits. */
+  html, body { height: 100%; }
+  body { margin: 0; padding: 8px 8px 4px; box-sizing: border-box;
+         display: flex; flex-direction: column;
+         font: 12px/1.35 system-ui, sans-serif; color: #e2e8f0; background: transparent; }
+  .muted { color: #94a3b8; }
+  .rain { color: #7dd3fc; }
+  .key { white-space: nowrap; }
+  .key i { display: inline-block; margin-right: 3px; vertical-align: middle; }
+  .key .line { width: 10px; height: 2px; background: #e2e8f0; }
+  .key .bar { width: 5px; height: 9px; background: rgb(56 189 248 / 55%); }
+  .box { display: flex; gap: 10px; align-items: center; padding: 6px 10px;
+         border-radius: 4px; background: rgb(15 23 42 / 30%); }
+  h2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;
+       margin: 10px 0 4px; font-size: 11px; font-weight: 400; color: #94a3b8; }
+  #legend { color: #e2e8f0; }
+  /* Inset, so the outermost time labels, centred on their hour, fit. */
+  svg.chart, .ticks { margin-left: 6px; margin-right: 6px; }
+  svg.chart { display: block; height: 60px; }
+  .ticks { position: relative; height: 30px; font-size: 11px; }
+  .ticks div { position: absolute; transform: translateX(-50%); text-align: center; }
+  .days { flex: 1; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr));
+          margin-top: 6px; min-height: 0; }
+  .day { display: grid; align-items: center; gap: 6px;
+         grid-template-columns: 40px 18px 30px 24px minmax(0, 1fr) 24px; }
+  .day .num { text-align: right; }
+  .range { position: relative; height: 5px; border-radius: 3px;
+           background: rgb(148 163 184 / 18%); }
+  .range span { position: absolute; top: 0; bottom: 0; border-radius: 3px;
+                background: linear-gradient(90deg, #7dd3fc, #fbbf24); }
+  footer { margin-top: 4px; font-size: 10px; color: #64748b; text-align: right; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="box"><span id="now-icon"></span><div id="summary" class="muted">Loading forecast…</div></div>
+<h2><span>24 hours</span><span id="legend"></span></h2>
+<svg class="chart" viewBox="0 0 240 60" preserveAspectRatio="none" role="img" aria-label="Temperature and rain, next 24 hours">
+  <path id="rain-bars" fill="#38bdf8" fill-opacity=".55"/>
+  <path id="temp-area" fill="#e2e8f0" fill-opacity=".07"/>
+  <path id="temp-line" fill="none" stroke="#e2e8f0" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="ticks" id="ticks"></div>
+<div class="days" id="days"></div>
+<footer><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <span id="status"></span></footer>
+
+<!-- The build inlines this script, so the page is a single file. -->
+<script type="module" src="main.js"></script>
+</body>
+</html>

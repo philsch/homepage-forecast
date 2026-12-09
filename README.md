@@ -40,18 +40,37 @@ coordinates and your IP address.
 
 ## Self-hosting
 
-The page is just `index.html`. To serve it yourself instead, put that file on
-any static web server and use its URL in `src`, keeping the `#` settings.
+The page is a single file, `index.html`, with no other files to load. To serve
+it yourself instead, download it from
+<https://philsch.github.io/homepage-forecast/index.html> (or build it, see
+below), put it on any static web server and use its URL in `src`, keeping the
+`#` settings.
 
 ## Development
 
-The page needs no build. To check it with ESLint (script), Stylelint (CSS) and
-HTMLHint (markup), as GitHub Actions does for every pull request:
+The source is split so that it can be unit tested; a build puts it back
+together into the single page:
+
+| Path               | Content                                                    |
+| ------------------ | ---------------------------------------------------------- |
+| `src/index.html`   | Markup and CSS                                             |
+| `src/forecast.js`  | What the page computes, as functions without side effects  |
+| `src/main.js`      | Reads the settings, fetches, puts the results on the page  |
+| `test/`            | Unit tests for `forecast.js` (Node's built-in test runner) |
+| `scripts/build.js` | Inlines the scripts into `dist/index.html`                 |
 
 ```sh
 npm ci
-npm run lint
+npm test        # unit tests
+npm run lint    # ESLint (scripts), Stylelint (CSS), HTMLHint (markup)
+npm run build   # writes dist/index.html
 ```
+
+Open `dist/index.html#lat=52.52&lon=13.405` in a browser to try the built
+page.
+
+GitHub Actions runs the checks for every pull request and publishes the built
+page on GitHub Pages for every push to `main`.
 
 ## Data
 
