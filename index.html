@@ -184,7 +184,7 @@ async function update() {
       hourly: "temperature_2m,precipitation,snowfall,weather_code",
       daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
       forecast_days: 7, forecast_hours: 24,
-    }));
+    }), { signal: AbortSignal.timeout(15_000) });   // a stalled request counts as failed
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     const h = data.hourly, d = data.daily, precip = precipitation(h);
@@ -194,10 +194,12 @@ async function update() {
     document.getElementById("summary").innerHTML = summary(h, d, precip);
     chart(h, precip);
     days(d);
-    status.textContent = "updated " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    // In the location's time zone, like the chart's hours.
+    status.textContent = "updated " + new Date().toLocaleTimeString("en-GB", {
+      hour: "2-digit", minute: "2-digit", timeZone: data.timezone });
   } catch (error) {
     // Keep the last forecast on screen; only say that it is not fresh.
-    status.textContent = `update failed (${error.message})`;
+    status.textContent = `update failed (${error.name === "TimeoutError" ? "timed out" : error.message})`;
   }
 }
 
