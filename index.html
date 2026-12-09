@@ -178,6 +178,12 @@ function chart(h, { wet, kind, amount }) {
     .join("");
 }
 
+/**
+ * Draws the seven day rows: weekday, weather icon, chance of rain (from 30 %),
+ * low and high, and a bar for the day's range. The bars share one scale, from
+ * the week's lowest low to its highest high.
+ * @param {object} d Open-Meteo's daily forecast.
+ */
 function days(d) {
   const lo = Math.min(...d.temperature_2m_min), hi = Math.max(...d.temperature_2m_max);
   const pct = (t) => ((t - lo) / (hi - lo || 1) * 100).toFixed(1);
