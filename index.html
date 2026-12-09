@@ -58,7 +58,6 @@
 <script>
 // The 24-hour window starts at the current hour, so refresh twice an hour.
 const REFRESH_MINUTES = 30;
-let updatedAt = 0; // when the last update succeeded, in ms since 1970
 
 // Per unit system: Open-Meteo's units, the units shown, when an hour counts
 // as wet, and the rain that fills the chart's bar height (unless an hour is
@@ -204,6 +203,8 @@ function days(d) {
       <strong>${deg(max)}</strong></div>`;
   }).join("");
 }
+
+let updatedAt = 0; // when the last update succeeded, in ms since 1970
 
 async function update() {
   const status = document.getElementById("status");
