@@ -10,32 +10,45 @@
      It loads nothing but the widget pages in its frames. */
   body { margin: 0; padding: 16px 24px 32px; font: 14px/1.4 system-ui, sans-serif;
          color: #cbd5e1; background: #1e293b; }
+  body > * { max-width: 72rem; margin-inline: auto; }
   a { color: inherit; }
-  .notice { max-width: 72rem; margin: 0 auto 24px; padding: 10px 14px; border-radius: 6px;
+  .notice { margin-block: 0 24px; padding: 10px 14px; border-radius: 6px;
             border: 1px solid rgb(251 191 36 / 40%); background: rgb(251 191 36 / 8%);
             color: #fde68a; }
-  header { max-width: 72rem; margin: 0 auto 16px; display: flex; flex-wrap: wrap;
+  header { margin-block: 0 16px; display: flex; flex-wrap: wrap;
            justify-content: space-between; align-items: baseline; gap: 4px 16px; }
   header h1 { margin: 0; font-size: 20px; font-weight: 500; color: #e2e8f0; }
   header p { margin: 0; font-size: 12px; color: #64748b; }
-  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 24px;
-         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  h2 { margin: 0 0 8px; font-size: 18px; font-weight: 500; color: #cbd5e1; }
+  /* min(): a single column on screens narrower than 300 px, without overflow. */
+  main { display: grid; gap: 24px;
+         grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  h2 { margin: 0 0 8px; font-size: 18px; font-weight: 500; }
   .services { display: flex; flex-direction: column; gap: 12px; }
   .service { padding: 8px; border-radius: 6px; background: rgb(255 255 255 / 5%);
              box-shadow: 0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%); }
   .service-head { display: flex; align-items: center; gap: 10px; padding: 2px 2px 8px; }
-  .service-head svg { flex: none; }
+  /* The pin, drawn once in .icons, in the colour of its section. (The hidden
+     attribute does not hide an <svg>.) */
+  .icons { display: none; }
+  .service-head svg { flex: none; width: 28px; height: 28px; color: var(--pin); }
+  .wet { --pin: #7dd3fc; }
+  .cold { --pin: #e2e8f0; }
+  .dry { --pin: #fbbf24; }
   .service-name { display: block; font-size: 14px; font-weight: 500; color: #e2e8f0;
                   text-decoration: none; }
   .service-name:hover { text-decoration: underline; }
   .service-desc { display: block; font-size: 12px; font-weight: 300; opacity: 0.6; }
   /* gethomepage's iframe widget with classes: h-96 (384 px). */
   iframe { display: block; width: 100%; height: 384px; border: 0; border-radius: 4px; }
-  footer { max-width: 72rem; margin: 32px auto 0; font-size: 12px; color: #64748b; }
+  footer { margin-block: 32px 0; font-size: 12px; color: #64748b; }
 </style>
 </head>
 <body>
+<svg class="icons">
+  <symbol id="pin" viewBox="0 0 24 24" fill="none" stroke="currentcolor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>
+  </symbol>
+</svg>
 <p class="notice"><strong>Demo, not a real dashboard.</strong> This page imitates the look of a
   <a href="https://gethomepage.dev/" target="_blank" rel="noopener">gethomepage</a> dashboard to show
   the forecast widget for places with very different weather. It is not gethomepage, not a part or
@@ -51,12 +64,12 @@
      fragment, like an iframe widget in services.yaml would. The places are
      picked for their climate, so the tiles differ whatever the season. -->
 <main>
-  <section>
+  <section class="wet">
     <h2>Wet</h2>
     <div class="services">
       <div class="service">
         <div class="service-head">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+          <svg aria-hidden="true"><use href="#pin"/></svg>
           <div><a class="service-name" href="index.html#lat=60.39&amp;lon=5.32">Bergen, Norway</a>
             <span class="service-desc">One of Europe's rainiest cities</span></div>
         </div>
@@ -64,7 +77,7 @@
       </div>
       <div class="service">
         <div class="service-head">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+          <svg aria-hidden="true"><use href="#pin"/></svg>
           <div><a class="service-name" href="index.html#lat=10.32&amp;lon=123.89">Cebu City, Philippines</a>
             <span class="service-desc">Tropical, with rain in most months and typhoons in season</span></div>
         </div>
@@ -72,7 +85,7 @@
       </div>
       <div class="service">
         <div class="service-head">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+          <svg aria-hidden="true"><use href="#pin"/></svg>
           <div><a class="service-name" href="index.html#lat=19.72&amp;lon=-155.08&amp;units=imperial">Hilo, Hawaii</a>
             <span class="service-desc">Among the wettest US cities · imperial units</span></div>
         </div>
@@ -81,12 +94,12 @@
     </div>
   </section>
 
-  <section>
+  <section class="cold">
     <h2>Cold</h2>
     <div class="services">
       <div class="service">
         <div class="service-head">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+          <svg aria-hidden="true"><use href="#pin"/></svg>
           <div><a class="service-name" href="index.html#lat=78.22&amp;lon=15.63">Longyearbyen, Svalbard</a>
             <span class="service-desc">High Arctic, below freezing most of the year</span></div>
         </div>
@@ -94,7 +107,7 @@
       </div>
       <div class="service">
         <div class="service-head">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+          <svg aria-hidden="true"><use href="#pin"/></svg>
           <div><a class="service-name" href="index.html#lat=62.03&amp;lon=129.73">Yakutsk, Russia</a>
             <span class="service-desc">About −40° in winter, warm summers</span></div>
         </div>
@@ -102,7 +115,7 @@
       </div>
       <div class="service">
         <div class="service-head">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+          <svg aria-hidden="true"><use href="#pin"/></svg>
           <div><a class="service-name" href="index.html#lat=64.15&amp;lon=-21.94">Reykjavík, Iceland</a>
             <span class="service-desc">Rain, sleet and snow, often on the same day</span></div>
         </div>
@@ -111,12 +124,12 @@
     </div>
   </section>
 
-  <section>
+  <section class="dry">
     <h2>Dry</h2>
     <div class="services">
       <div class="service">
         <div class="service-head">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+          <svg aria-hidden="true"><use href="#pin"/></svg>
           <div><a class="service-name" href="index.html#lat=25.2&amp;lon=55.27">Dubai, UAE</a>
             <span class="service-desc">Desert, hot and almost always dry</span></div>
         </div>
@@ -124,7 +137,7 @@
       </div>
       <div class="service">
         <div class="service-head">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+          <svg aria-hidden="true"><use href="#pin"/></svg>
           <div><a class="service-name" href="index.html#lat=-22.46&amp;lon=-68.93">Calama, Chile</a>
             <span class="service-desc">Atacama Desert, one of the driest places on Earth</span></div>
         </div>
@@ -132,7 +145,7 @@
       </div>
       <div class="service">
         <div class="service-head">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+          <svg aria-hidden="true"><use href="#pin"/></svg>
           <div><a class="service-name" href="index.html#lat=33.45&amp;lon=-112.07&amp;units=imperial">Phoenix, Arizona</a>
             <span class="service-desc">Sonoran Desert · imperial units</span></div>
         </div>

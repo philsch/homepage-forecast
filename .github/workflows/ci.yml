@@ -1,6 +1,6 @@
-# Checks every pull request. On main, also publishes the built page on GitHub
-# Pages, which needs the repository's Pages source set to "GitHub Actions"
-# (Settings → Pages).
+# Checks every pull request. On main, also publishes the built pages (the
+# widget and the demo) on GitHub Pages, which needs the repository's Pages
+# source set to "GitHub Actions" (Settings → Pages).
 name: CI
 
 on:

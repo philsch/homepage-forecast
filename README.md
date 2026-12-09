@@ -70,13 +70,13 @@ npm ci
 npm test        # unit tests
 npm run lint    # ESLint (scripts), Stylelint (CSS), HTMLHint (markup)
 npm run build   # writes dist/index.html and dist/demo.html
-npm run demo    # serves src/ on http://localhost:8080/
+npm run demo    # serves src/ on http://localhost:8080/demo.html
 ```
 
 `npm run demo` serves the source without a build, so a change shows after a
-reload. <http://localhost:8080/> is the demo, with live weather for places
-that differ a lot, and `http://localhost:8080/index.html#lat=52.52&lon=13.405`
-the widget alone. `npm run demo -- dist` serves the built pages instead; set
+reload. <http://localhost:8080/demo.html> is the demo, with live weather for
+places that differ a lot, and
+`http://localhost:8080/index.html#lat=52.52&lon=13.405` the widget alone. `npm run demo -- dist` serves the built pages instead; set
 `PORT` to use another port.
 
 GitHub Actions runs the checks for every pull request and publishes the built
