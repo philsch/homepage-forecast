@@ -7,6 +7,11 @@
   query string or the path. Browsers don't send the fragment to the server
   hosting the page, so that server never learns the user's location.
 
+## Commenting
+
+- **Describe functions in JSDoc blocks:** a `/** … */` block right above the
+  function, with `@param` and `@returns` where they add something.
+
 ## Checks
 
 Run `npm run lint` before committing.

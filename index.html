@@ -69,7 +69,11 @@ const UNITS = {
               temp: "°F", precip: "in", wet: 0.1 / 25.4, full: 1 / 25.4, digits: 1 },
 };
 
-// The settings, or an error message for the page to show instead.
+/**
+ * Reads the settings from the URL fragment.
+ * @returns {{lat: number, lon: number, unit: object} | {error: string}}
+ *   The settings, or an error message for the page to show instead.
+ */
 function settings() {
   const params = new URLSearchParams(location.hash.slice(1));
   const lat = Number(params.get("lat")), lon = Number(params.get("lon"));
@@ -108,10 +112,16 @@ function icon(code, size = 18) {
     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${text}"><title>${text}</title>${shapes}</svg>`;
 }
 
-const hour = (time) => time.slice(11, 13); // "2026-12-09T15:00" → "15"
+/** The hour of an Open-Meteo time: "2026-12-09T15:00" → "15". */
+const hour = (time) => time.slice(11, 13);
 const deg = (t) => `${Math.round(t)}°`;
 
-// Rain or snow in the next 24 hours: the wet hours, what falls and how much.
+/**
+ * Rain or snow in the next 24 hours.
+ * @param {object} h Open-Meteo's hourly forecast.
+ * @returns {{wet: number[], kind: string, amount: string}} The indexes of the
+ *   wet hours, what falls ("rain", "snow" or "rain/snow") and how much.
+ */
 function precipitation(h) {
   const wet = h.precipitation.map((p, i) => (p >= SETTINGS.unit.wet ? i : -1)).filter((i) => i >= 0);
   const snowy = wet.filter((i) => h.snowfall[i] > 0).length;
@@ -122,7 +132,14 @@ function precipitation(h) {
   return { wet, kind, amount };
 }
 
-// When it rains or snows; how much is in the chart's legend.
+/**
+ * The summary box: when it rains or snows, and today's low and high. How much
+ * falls is in the chart's legend instead.
+ * @param {object} h Open-Meteo's hourly forecast.
+ * @param {object} d Open-Meteo's daily forecast.
+ * @param {{wet: number[], kind: string}} precip From precipitation().
+ * @returns {string} The box's HTML.
+ */
 function summary(h, d, { wet, kind }) {
   const today = `<span class="muted">Today ${deg(d.temperature_2m_min[0])} / ${deg(d.temperature_2m_max[0])}</span>`;
   if (!wet.length) return `<strong>Dry for the next 24 hours</strong><br>${today}`;
@@ -132,8 +149,12 @@ function summary(h, d, { wet, kind }) {
   return `<strong>${kind[0].toUpperCase()}${kind.slice(1)}${from}${until}</strong><br>${today}`;
 }
 
-// Each hour is a slot of the 240-wide chart; line points, bars and the time
-// labels sit at the slot's centre.
+/**
+ * Draws the 24-hour chart, its legend and its time labels. Each hour is a slot
+ * of the 240-wide chart; line points, bars and time labels sit at its centre.
+ * @param {object} h Open-Meteo's hourly forecast.
+ * @param {{wet: number[], kind: string, amount: string}} precip From precipitation().
+ */
 function chart(h, { wet, kind, amount }) {
   const n = h.time.length, slot = 240 / n, x = (i) => ((i + 0.5) * slot).toFixed(1);
   const tMin = Math.min(...h.temperature_2m), tMax = Math.max(...h.temperature_2m);
