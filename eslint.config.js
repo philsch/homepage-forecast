@@ -1,11 +1,10 @@
-// Lints the inline <script> in index.html.
+// Lints the page's scripts in src/ and the Node scripts around them.
 import js from "@eslint/js";
 import stylistic from "@stylistic/eslint-plugin";
-import html from "eslint-plugin-html";
 import globals from "globals";
 
 export default [
-  { ignores: ["node_modules/"] },
+  { ignores: ["node_modules/", "dist/"] },
   js.configs.recommended,
   {
     plugins: { "@stylistic": stylistic },
@@ -13,12 +12,9 @@ export default [
     rules: { "@stylistic/no-multi-spaces": "error" },
   },
   {
-    files: ["**/*.html"],
-    plugins: { html },
-    languageOptions: { ecmaVersion: "latest", sourceType: "script", globals: globals.browser },
-  },
-  {
     files: ["**/*.js"],
-    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.node },
+    languageOptions: { ecmaVersion: "latest", sourceType: "module" },
   },
+  { files: ["src/**/*.js"], languageOptions: { globals: globals.browser } },
+  { ignores: ["src/**"], languageOptions: { globals: globals.node } },
 ];
