@@ -35,7 +35,8 @@ themes: its background is transparent, the text light.
 Settings after the `#` stay in your browser: browsers never send that part of
 a URL to the server, so GitHub Pages does not see your location. Your browser
 fetches the forecast from Open-Meteo directly, when the dashboard opens and
-every 30 minutes; Open-Meteo sees the coordinates and your IP address.
+every 30 minutes (every minute while updates fail); Open-Meteo sees the
+coordinates and your IP address.
 
 ## Self-hosting
 

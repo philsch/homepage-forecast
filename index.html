@@ -58,6 +58,7 @@
 <script>
 // The 24-hour window starts at the current hour, so refresh twice an hour.
 const REFRESH_MINUTES = 30;
+let updatedAt = 0; // when the last update succeeded, in ms since 1970
 
 // Per unit system: Open-Meteo's units, the units shown, when an hour counts
 // as wet, and the rain that fills the chart's bar height (unless an hour is
@@ -133,8 +134,9 @@ function precipitation(h) {
 }
 
 /**
- * The summary box: when it rains or snows, and today's low and high. How much
- * falls is in the chart's legend instead.
+ * The summary box: when the first spell of rain or snow starts and ends, when
+ * the next one starts, and today's low and high. How much falls is in the
+ * chart's legend instead.
  * @param {object} h Open-Meteo's hourly forecast.
  * @param {object} d Open-Meteo's daily forecast.
  * @param {{wet: number[], kind: string}} precip From precipitation().
@@ -143,10 +145,14 @@ function precipitation(h) {
 function summary(h, d, { wet, kind }) {
   const today = `<span class="muted">Today ${deg(d.temperature_2m_min[0])} / ${deg(d.temperature_2m_max[0])}</span>`;
   if (!wet.length) return `<strong>Dry for the next 24 hours</strong><br>${today}`;
-  const first = wet[0], last = wet[wet.length - 1];
+  const first = wet[0];
+  let end = first; // the first spell's last wet hour
+  while (wet.includes(end + 1)) end++;
+  const next = wet.find((i) => i > end);
   const from = first === 0 ? "" : ` from ${hour(h.time[first])}:00`;
-  const until = last + 1 < h.time.length ? ` until ${hour(h.time[last + 1])}:00` : "";
-  return `<strong>${kind[0].toUpperCase()}${kind.slice(1)}${from}${until}</strong><br>${today}`;
+  const until = end + 1 < h.time.length ? ` until ${hour(h.time[end + 1])}:00` : "";
+  const again = next === undefined ? "" : `, again from ${hour(h.time[next])}:00`;
+  return `<strong>${kind[0].toUpperCase()}${kind.slice(1)}${from}${until}${again}</strong><br>${today}`;
 }
 
 /**
@@ -218,6 +224,7 @@ async function update() {
     document.getElementById("summary").innerHTML = summary(h, d, precip);
     chart(h, precip);
     days(d);
+    updatedAt = Date.now();
     // In the location's time zone, like the chart's hours.
     status.textContent = "updated " + new Date().toLocaleTimeString("en-GB", {
       hour: "2-digit", minute: "2-digit", timeZone: data.timezone });
@@ -231,7 +238,12 @@ if (SETTINGS.error) {
   document.getElementById("summary").textContent = SETTINGS.error;
 } else {
   update();
-  setInterval(update, REFRESH_MINUTES * 60 * 1000);
+  // Compare the wall clock every minute instead of waiting on a 30-minute
+  // timer: a timer can stand still while the computer sleeps, which left the
+  // old forecast up after waking. Failed updates are retried every minute.
+  setInterval(() => {
+    if (Date.now() - updatedAt >= REFRESH_MINUTES * 60 * 1000) update();
+  }, 60 * 1000);
 }
 </script>
 </body>
