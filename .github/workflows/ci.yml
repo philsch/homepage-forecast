@@ -1,22 +1,19 @@
-# Publishes the built page on GitHub Pages. Needs the repository's Pages
-# source set to "GitHub Actions" (Settings → Pages).
-name: Deploy
+# Checks every pull request. On main, also publishes the built page on GitHub
+# Pages, which needs the repository's Pages source set to "GitHub Actions"
+# (Settings → Pages).
+name: CI
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# One deployment at a time; a newer push waits instead of cancelling one.
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -25,18 +22,25 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    needs: build
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
+    # One deployment at a time; a newer push waits instead of cancelling one.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

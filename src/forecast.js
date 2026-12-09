@@ -15,12 +15,12 @@ export const UNITS = {
 
 /**
  * Reads the settings from a URL fragment.
- * @param {string} hash The fragment, with or without its leading "#".
+ * @param {string} hash The fragment, as location.hash gives it: "#…" or "".
  * @returns {{lat: number, lon: number, unit: object} | {error: string}}
  *   The settings, or an error message for the page to show instead.
  */
 export function parseSettings(hash) {
-  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  const params = new URLSearchParams(hash.slice(1));
   const lat = Number(params.get("lat")), lon = Number(params.get("lon"));
   const units = params.get("units") || "metric";
   if (!params.get("lat") || !params.get("lon") || !(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) {
@@ -79,6 +79,7 @@ export function icon(code, size = 18) {
 
 /** The hour of an Open-Meteo time: "2026-12-09T15:00" → "15". */
 const hour = (time) => time.slice(11, 13);
+/** A temperature, rounded and without unit: 2.6 → "3°". */
 const deg = (t) => `${Math.round(t)}°`;
 
 /**

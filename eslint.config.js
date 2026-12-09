@@ -4,17 +4,16 @@ import stylistic from "@stylistic/eslint-plugin";
 import globals from "globals";
 
 export default [
-  { ignores: ["node_modules/", "dist/"] },
   js.configs.recommended,
   {
     plugins: { "@stylistic": stylistic },
     // One space between code and a trailing comment, and nowhere more than one.
     rules: { "@stylistic/no-multi-spaces": "error" },
   },
-  {
-    files: ["**/*.js"],
-    languageOptions: { ecmaVersion: "latest", sourceType: "module" },
-  },
-  { files: ["src/**/*.js"], languageOptions: { globals: globals.browser } },
-  { ignores: ["src/**"], languageOptions: { globals: globals.node } },
+  // The page's side that touches the DOM.
+  { files: ["src/main.js"], languageOptions: { globals: globals.browser } },
+  // Functions without side effects: no browser globals, so DOM access fails
+  // lint. URLSearchParams exists in browsers and Node alike.
+  { files: ["src/forecast.js"], languageOptions: { globals: { URLSearchParams: "readonly" } } },
+  { files: ["*.js", "scripts/**", "test/**"], languageOptions: { globals: globals.node } },
 ];

@@ -42,9 +42,9 @@ function daily(extra = {}) {
 const wetAt = (hours, amount = 1) => Array.from({ length: 24 }, (_, i) => (hours.includes(i) ? amount : 0));
 
 describe("parseSettings", () => {
-  it("reads location and units, with or without the #", () => {
+  it("reads location and units", () => {
     assert.deepEqual(parseSettings("#lat=52.52&lon=13.405"), { lat: 52.52, lon: 13.405, unit: metric });
-    assert.deepEqual(parseSettings("lat=-33.9&lon=-151.2&units=imperial"), { lat: -33.9, lon: -151.2, unit: imperial });
+    assert.deepEqual(parseSettings("#lat=-33.9&lon=-151.2&units=imperial"), { lat: -33.9, lon: -151.2, unit: imperial });
   });
 
   it("accepts 0 and the poles", () => {
@@ -121,7 +121,16 @@ describe("precipitation", () => {
 
 describe("summary", () => {
   const d = daily();
-  const text = (precip, extra) => summary(hourly(precip, extra), d, precipitation(hourly(precip, extra), metric));
+  /**
+   * The summary for the given hours, in metric units.
+   * @param {number[]} precip Precipitation per hour.
+   * @param {object} [extra] Other hourly fields to replace.
+   * @returns {string} The summary's HTML.
+   */
+  const text = (precip, extra) => {
+    const h = hourly(precip, extra);
+    return summary(h, d, precipitation(h, metric));
+  };
 
   it("says when it stays dry, with today's range", () => {
     assert.equal(text(wetAt([])), '<strong>Dry for the next 24 hours</strong><br><span class="muted">Today -2° / 5°</span>');
@@ -149,23 +158,31 @@ describe("summary", () => {
 });
 
 describe("chart", () => {
+  /**
+   * The chart for the given hours, in metric units.
+   * @param {number[]} precip Precipitation per hour.
+   * @param {object} [extra] Other hourly fields to replace.
+   * @returns {object} What chart() returns.
+   */
+  const draw = (precip, extra) => {
+    const h = hourly(precip, extra);
+    return chart(h, precipitation(h, metric), metric);
+  };
+
   it("puts range and amount in the legend", () => {
-    const h = hourly(wetAt([3, 4]));
-    const { legend } = chart(h, precipitation(h, metric), metric);
+    const { legend } = draw(wetAt([3, 4]));
     assert.match(legend, /0 to 23 °C/);
     assert.match(legend, /2 mm rain/);
   });
 
   it("says dry in the legend and draws no bars when dry", () => {
-    const h = hourly(wetAt([]));
-    const { legend, bars } = chart(h, precipitation(h, metric), metric);
+    const { legend, bars } = draw(wetAt([]));
     assert.match(legend, /dry/);
     assert.equal(bars.trim(), "");
   });
 
   it("draws a point per hour, a bar per wet hour and a label every 3 hours", () => {
-    const h = hourly(wetAt([3, 4]));
-    const { line, area, bars, ticks } = chart(h, precipitation(h, metric), metric);
+    const { line, area, bars, ticks } = draw(wetAt([3, 4]));
     assert.equal(line.split(" L").length, 24);
     assert.ok(area.startsWith(line) && area.endsWith(" Z"));
     assert.equal(bars.match(/M/g).length, 2);
@@ -174,17 +191,12 @@ describe("chart", () => {
   });
 
   it("scales bars to 1 mm, or to the wettest hour above it", () => {
-    const bar = (precip) => {
-      const h = hourly(precip);
-      return chart(h, precipitation(h, metric), metric).bars;
-    };
-    assert.match(bar([0.5, 0]), /v-12\.0 /);
-    assert.match(bar([2, 4]), /v-12\.0 .* v-24\.0 /);
+    assert.match(draw([0.5, 0]).bars, /v-12\.0 /);
+    assert.match(draw([2, 4]).bars, /v-12\.0 .* v-24\.0 /);
   });
 
   it("copes with a flat temperature", () => {
-    const h = hourly(wetAt([]), { temperature_2m: Array(24).fill(3) });
-    const { line, legend } = chart(h, precipitation(h, metric), metric);
+    const { line, legend } = draw(wetAt([]), { temperature_2m: Array(24).fill(3) });
     assert.doesNotMatch(line, /NaN|Infinity/);
     assert.match(legend, /3 to 3 °C/);
   });
