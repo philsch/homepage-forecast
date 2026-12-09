@@ -8,6 +8,8 @@ the next seven days. A single static page, no API key, data from
 See the **[live demo](https://philsch.github.io/homepage-forecast/demo.html)**
 for what the widget looks like in a gethomepage-style dashboard.
 
+[![The widget for Bergen, Longyearbyen and Dubai](docs/demo.png)](https://philsch.github.io/homepage-forecast/demo.html)
+
 ## Usage
 
 Add a service with an iframe widget to your `services.yaml` and put your
