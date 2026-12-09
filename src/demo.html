@@ -34,9 +34,7 @@
   .wet { --pin: #7dd3fc; }
   .cold { --pin: #e2e8f0; }
   .dry { --pin: #fbbf24; }
-  .service-name { display: block; font-size: 14px; font-weight: 500; color: #e2e8f0;
-                  text-decoration: none; }
-  .service-name:hover { text-decoration: underline; }
+  .service-name { display: block; font-size: 14px; font-weight: 500; color: #e2e8f0; }
   .service-desc { display: block; font-size: 12px; font-weight: 300; opacity: 0.6; }
   /* gethomepage's iframe widget with classes: h-96 (384 px). */
   iframe { display: block; width: 100%; height: 384px; border: 0; border-radius: 4px; }
@@ -57,7 +55,7 @@
 
 <header>
   <h1>Forecast widget demo</h1>
-  <p>Click a place to open its widget alone · <a href="https://github.com/philsch/homepage-forecast" target="_blank" rel="noopener">homepage-forecast</a></p>
+  <p><a href="https://github.com/philsch/homepage-forecast" target="_blank" rel="noopener">homepage-forecast</a></p>
 </header>
 
 <!-- Each tile frames the widget page next to this file with a location in the
@@ -70,7 +68,7 @@
       <div class="service">
         <div class="service-head">
           <svg aria-hidden="true"><use href="#pin"/></svg>
-          <div><a class="service-name" href="index.html#lat=60.39&amp;lon=5.32">Bergen, Norway</a>
+          <div><span class="service-name">Bergen, Norway</span>
             <span class="service-desc">One of Europe's rainiest cities</span></div>
         </div>
         <iframe src="index.html#lat=60.39&amp;lon=5.32" title="Forecast for Bergen" loading="lazy"></iframe>
@@ -78,7 +76,7 @@
       <div class="service">
         <div class="service-head">
           <svg aria-hidden="true"><use href="#pin"/></svg>
-          <div><a class="service-name" href="index.html#lat=10.32&amp;lon=123.89">Cebu City, Philippines</a>
+          <div><span class="service-name">Cebu City, Philippines</span>
             <span class="service-desc">Tropical, with rain in most months and typhoons in season</span></div>
         </div>
         <iframe src="index.html#lat=10.32&amp;lon=123.89" title="Forecast for Cebu City" loading="lazy"></iframe>
@@ -86,7 +84,7 @@
       <div class="service">
         <div class="service-head">
           <svg aria-hidden="true"><use href="#pin"/></svg>
-          <div><a class="service-name" href="index.html#lat=19.72&amp;lon=-155.08&amp;units=imperial">Hilo, Hawaii</a>
+          <div><span class="service-name">Hilo, Hawaii</span>
             <span class="service-desc">Among the wettest US cities · imperial units</span></div>
         </div>
         <iframe src="index.html#lat=19.72&amp;lon=-155.08&amp;units=imperial" title="Forecast for Hilo" loading="lazy"></iframe>
@@ -100,7 +98,7 @@
       <div class="service">
         <div class="service-head">
           <svg aria-hidden="true"><use href="#pin"/></svg>
-          <div><a class="service-name" href="index.html#lat=78.22&amp;lon=15.63">Longyearbyen, Svalbard</a>
+          <div><span class="service-name">Longyearbyen, Svalbard</span>
             <span class="service-desc">High Arctic, below freezing most of the year</span></div>
         </div>
         <iframe src="index.html#lat=78.22&amp;lon=15.63" title="Forecast for Longyearbyen" loading="lazy"></iframe>
@@ -108,7 +106,7 @@
       <div class="service">
         <div class="service-head">
           <svg aria-hidden="true"><use href="#pin"/></svg>
-          <div><a class="service-name" href="index.html#lat=62.03&amp;lon=129.73">Yakutsk, Russia</a>
+          <div><span class="service-name">Yakutsk, Russia</span>
             <span class="service-desc">About −40° in winter, warm summers</span></div>
         </div>
         <iframe src="index.html#lat=62.03&amp;lon=129.73" title="Forecast for Yakutsk" loading="lazy"></iframe>
@@ -116,7 +114,7 @@
       <div class="service">
         <div class="service-head">
           <svg aria-hidden="true"><use href="#pin"/></svg>
-          <div><a class="service-name" href="index.html#lat=64.15&amp;lon=-21.94">Reykjavík, Iceland</a>
+          <div><span class="service-name">Reykjavík, Iceland</span>
             <span class="service-desc">Rain, sleet and snow, often on the same day</span></div>
         </div>
         <iframe src="index.html#lat=64.15&amp;lon=-21.94" title="Forecast for Reykjavík" loading="lazy"></iframe>
@@ -130,7 +128,7 @@
       <div class="service">
         <div class="service-head">
           <svg aria-hidden="true"><use href="#pin"/></svg>
-          <div><a class="service-name" href="index.html#lat=25.2&amp;lon=55.27">Dubai, UAE</a>
+          <div><span class="service-name">Dubai, UAE</span>
             <span class="service-desc">Desert, hot and almost always dry</span></div>
         </div>
         <iframe src="index.html#lat=25.2&amp;lon=55.27" title="Forecast for Dubai" loading="lazy"></iframe>
@@ -138,7 +136,7 @@
       <div class="service">
         <div class="service-head">
           <svg aria-hidden="true"><use href="#pin"/></svg>
-          <div><a class="service-name" href="index.html#lat=-22.46&amp;lon=-68.93">Calama, Chile</a>
+          <div><span class="service-name">Calama, Chile</span>
             <span class="service-desc">Atacama Desert, one of the driest places on Earth</span></div>
         </div>
         <iframe src="index.html#lat=-22.46&amp;lon=-68.93" title="Forecast for Calama" loading="lazy"></iframe>
@@ -146,7 +144,7 @@
       <div class="service">
         <div class="service-head">
           <svg aria-hidden="true"><use href="#pin"/></svg>
-          <div><a class="service-name" href="index.html#lat=33.45&amp;lon=-112.07&amp;units=imperial">Phoenix, Arizona</a>
+          <div><span class="service-name">Phoenix, Arizona</span>
             <span class="service-desc">Sonoran Desert · imperial units</span></div>
         </div>
         <iframe src="index.html#lat=33.45&amp;lon=-112.07&amp;units=imperial" title="Forecast for Phoenix" loading="lazy"></iframe>

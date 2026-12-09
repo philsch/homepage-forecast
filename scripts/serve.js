@@ -1,9 +1,5 @@
-// Serves a folder on http://localhost:8080 for trying the pages locally:
-// `npm run demo` serves src/, so an edit shows after a reload without a build
-// (browsers load the module scripts only over HTTP, not from file://);
-// `npm run demo -- dist` serves the built pages instead.
-// Only this computer can connect, and only files inside the folder are served.
-// Like GitHub Pages, "/" serves index.html; the demo is /demo.html.
+// Serves src/ (or the folder given, such as dist) on http://localhost:8080,
+// for trying the pages locally without a build.
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
