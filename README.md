@@ -5,8 +5,8 @@ widget: when it rains in the next 24 hours, a 24-hour temperature curve and
 the next seven days. A single static page, no API key, data from
 [Open-Meteo](https://open-meteo.com/).
 
-See **[Live Demo](https://philsch.github.io/homepage-forecast/demo.html):** for
-how the widgets will look like in a *gethomepage* dashboard.
+See the **[live demo](https://philsch.github.io/homepage-forecast/demo.html)**
+for what the widget looks like in a gethomepage-style dashboard.
 
 ## Usage
 
@@ -44,9 +44,10 @@ coordinates and your IP address.
 ## Self-hosting
 
 The page is a single file, `index.html`, with no other files to load. To serve
-it yourself instead, download it from
-<https://philsch.github.io/homepage-forecast/index.html> (right click -> save as), 
-put it on any static web server and use your URL in `src`, keeping the `#` settings.
+it yourself instead, download it (right-click
+<https://philsch.github.io/homepage-forecast/index.html> and choose "Save link
+as…"), put it on any static web server and use your URL in `src`, keeping the
+`#` settings.
 
 ## Development
 
