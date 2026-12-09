@@ -95,7 +95,7 @@ const ICONS = {
   snow: ["#e2e8f0", SMALL_CLOUD + '<path d="M9 17.5v.1M12.5 20v.1M16 17.5v.1" stroke-width="2.6"/>'],
   storm: ["#fbbf24", SMALL_CLOUD + '<path d="M13 15l-3 4h4l-3 4"/>'],
 };
-const CODES = [  // [highest code, icon, description]
+const CODES = [ // [highest code, icon, description]
   [1, "sun", "Clear"], [2, "partly", "Partly cloudy"], [3, "cloud", "Overcast"],
   [48, "fog", "Fog"], [67, "rain", "Rain"], [77, "snow", "Snow"],
   [82, "rain", "Rain showers"], [86, "snow", "Snow showers"], [99, "storm", "Thunderstorm"],
@@ -108,7 +108,7 @@ function icon(code, size = 18) {
     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${text}"><title>${text}</title>${shapes}</svg>`;
 }
 
-const hour = (time) => time.slice(11, 13);            // "2026-12-09T15:00" → "15"
+const hour = (time) => time.slice(11, 13); // "2026-12-09T15:00" → "15"
 const deg = (t) => `${Math.round(t)}°`;
 
 // Rain or snow in the next 24 hours: the wet hours, what falls and how much.
@@ -117,7 +117,7 @@ function precipitation(h) {
   const snowy = wet.filter((i) => h.snowfall[i] > 0).length;
   const kind = !snowy ? "rain" : snowy === wet.length ? "snow" : "rain/snow";
   const total = h.precipitation.reduce((a, b) => a + b, 0);
-  const smallest = 10 ** -SETTINGS.unit.digits;   // 1 mm or 0.1 in
+  const smallest = 10 ** -SETTINGS.unit.digits; // 1 mm or 0.1 in
   const amount = total < smallest ? `&lt;${smallest} ${SETTINGS.unit.precip}` : `${total.toFixed(SETTINGS.unit.digits)} ${SETTINGS.unit.precip}`;
   return { wet, kind, amount };
 }
@@ -146,7 +146,7 @@ function chart(h, { wet, kind, amount }) {
   const line = "M" + h.temperature_2m.map((t, i) => `${x(i)} ${y(t)}`).join(" L");
   document.getElementById("temp-line").setAttribute("d", line);
   document.getElementById("temp-area").setAttribute("d", `${line} L${x(n - 1)} 60 L${x(0)} 60 Z`);
-  const scale = 24 / Math.max(SETTINGS.unit.full, ...h.precipitation);   // full or the wettest hour = 24 px
+  const scale = 24 / Math.max(SETTINGS.unit.full, ...h.precipitation); // full or the wettest hour = 24 px
   const width = slot * 0.7;
   document.getElementById("rain-bars").setAttribute("d", h.precipitation.map((p, i) => {
     const height = (p * scale).toFixed(1);
@@ -176,12 +176,12 @@ async function update() {
   const status = document.getElementById("status");
   try {
     const response = await fetch("https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
-      latitude: SETTINGS.lat, longitude: SETTINGS.lon, timezone: "auto",   // the location's time zone
+      latitude: SETTINGS.lat, longitude: SETTINGS.lon, timezone: "auto", // the location's time zone
       temperature_unit: SETTINGS.unit.temperature_unit, precipitation_unit: SETTINGS.unit.precipitation_unit,
       hourly: "temperature_2m,precipitation,snowfall,weather_code",
       daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
       forecast_days: 7, forecast_hours: 24,
-    }), { signal: AbortSignal.timeout(15_000) });   // a stalled request counts as failed
+    }), { signal: AbortSignal.timeout(15_000) }); // a stalled request counts as failed
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     const h = data.hourly, d = data.daily, precip = precipitation(h);
