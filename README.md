@@ -88,6 +88,11 @@ Weather data by [Open-Meteo](https://open-meteo.com/), licensed under
 non-commercial use. This project is not affiliated with gethomepage or
 Open-Meteo.
 
+## AI assistance
+
+Much of this code was written with Claude Code, an AI coding assistant. Every
+change is reviewed and tested by the maintainer before it is merged.
+
 ## License
 
 [MIT](LICENSE)
