@@ -15,7 +15,7 @@ location into the URL after the `#`:
     icon: mdi-weather-partly-cloudy
     widget:
       type: iframe
-      name: forecast
+      name: Weather forecast
       src: https://philsch.github.io/homepage-forecast/#lat=52.52&lon=13.405
       classes: h-96
 ```
