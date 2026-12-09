@@ -5,6 +5,10 @@ widget: when it rains in the next 24 hours, a 24-hour temperature curve and
 the next seven days. A single static page, no API key, data from
 [Open-Meteo](https://open-meteo.com/).
 
+**[Demo](https://philsch.github.io/homepage-forecast/demo.html):** the widget
+for nine places with very different weather, on a page made to look like a
+gethomepage dashboard. It is only a mock-up for this demo, not gethomepage.
+
 ## Usage
 
 Add a service with an iframe widget to your `services.yaml` and put your
@@ -51,26 +55,32 @@ below), put it on any static web server and use its URL in `src`, keeping the
 The source is split so that it can be unit tested; a build puts it back
 together into the single page:
 
-| Path               | Content                                                    |
-| ------------------ | ---------------------------------------------------------- |
-| `src/index.html`   | Markup and CSS                                             |
-| `src/forecast.js`  | What the page computes, as functions without side effects  |
-| `src/main.js`      | Reads the settings, fetches, puts the results on the page  |
-| `test/`            | Unit tests for `forecast.js` (Node's built-in test runner) |
-| `scripts/build.js` | Inlines the scripts into `dist/index.html`                 |
+| Path               | Content                                                     |
+| ------------------ | ----------------------------------------------------------- |
+| `src/index.html`   | Markup and CSS                                              |
+| `src/forecast.js`  | What the page computes, as functions without side effects   |
+| `src/main.js`      | Reads the settings, fetches, puts the results on the page   |
+| `src/demo.html`    | Demo page: the widget for several places, in frames         |
+| `test/`            | Unit tests for `forecast.js` (Node's built-in test runner)  |
+| `scripts/build.js` | Inlines the scripts into `dist/index.html`; copies the demo |
+| `scripts/serve.js` | Serves `src/` or `dist/` on localhost, to try the pages     |
 
 ```sh
 npm ci
 npm test        # unit tests
 npm run lint    # ESLint (scripts), Stylelint (CSS), HTMLHint (markup)
-npm run build   # writes dist/index.html
+npm run build   # writes dist/index.html and dist/demo.html
+npm run demo    # serves src/ on http://localhost:8080/
 ```
 
-Open `dist/index.html#lat=52.52&lon=13.405` in a browser to try the built
-page.
+`npm run demo` serves the source without a build, so a change shows after a
+reload. <http://localhost:8080/> is the demo, with live weather for places
+that differ a lot, and `http://localhost:8080/index.html#lat=52.52&lon=13.405`
+the widget alone. `npm run demo -- dist` serves the built pages instead; set
+`PORT` to use another port.
 
 GitHub Actions runs the checks for every pull request and publishes the built
-page on GitHub Pages for every push to `main`.
+pages on GitHub Pages for every push to `main`.
 
 ## Data
 
