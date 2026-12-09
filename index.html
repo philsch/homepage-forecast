@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecast</title>
+<style>
+  /* Sized for gethomepage's iframe widget with classes h-96 (384 px) in a
+     dashboard column.
+     Transparent background: the widget's tile shows through. */
+  /* The seven day rows share whatever height is left, so the page fills the
+     frame and a longer summary or wrapped legend still fits. */
+  html, body { height: 100%; }
+  body { margin: 0; padding: 8px 8px 4px; box-sizing: border-box;
+         display: flex; flex-direction: column;
+         font: 12px/1.35 system-ui, sans-serif; color: #e2e8f0; background: transparent; }
+  .muted { color: #94a3b8; }
+  .rain { color: #7dd3fc; }
+  .key { white-space: nowrap; }
+  .key i { display: inline-block; margin-right: 3px; vertical-align: middle; }
+  .key .line { width: 10px; height: 2px; background: #e2e8f0; }
+  .key .bar { width: 5px; height: 9px; background: rgba(56, 189, 248, .55); }
+  .box { display: flex; gap: 10px; align-items: center; padding: 6px 10px;
+         border-radius: 4px; background: rgba(15, 23, 42, .3); }
+  h2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;
+       margin: 10px 0 4px; font-size: 11px; font-weight: 400; color: #94a3b8; }
+  #legend { color: #e2e8f0; }
+  /* Inset, so the outermost time labels, centred on their hour, fit. */
+  svg.chart, .ticks { margin-left: 6px; margin-right: 6px; }
+  svg.chart { display: block; height: 60px; }
+  .ticks { position: relative; height: 30px; font-size: 11px; }
+  .ticks div { position: absolute; transform: translateX(-50%); text-align: center; }
+  .days { flex: 1; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr));
+          margin-top: 6px; min-height: 0; }
+  .day { display: grid; align-items: center; gap: 6px;
+         grid-template-columns: 40px 18px 30px 24px minmax(0, 1fr) 24px; }
+  .day .num { text-align: right; }
+  .range { position: relative; height: 5px; border-radius: 3px;
+           background: rgba(148, 163, 184, .18); }
+  .range span { position: absolute; top: 0; bottom: 0; border-radius: 3px;
+                background: linear-gradient(90deg, #7dd3fc, #fbbf24); }
+  footer { margin-top: 4px; font-size: 10px; color: #64748b; text-align: right; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="box"><span id="now-icon"></span><div id="summary" class="muted">Loading forecast…</div></div>
+<h2><span>24 hours</span><span id="legend"></span></h2>
+<svg class="chart" viewBox="0 0 240 60" preserveAspectRatio="none" role="img" aria-label="Temperature and rain, next 24 hours">
+  <path id="rain-bars" fill="#38bdf8" fill-opacity=".55"/>
+  <path id="temp-area" fill="#e2e8f0" fill-opacity=".07"/>
+  <path id="temp-line" fill="none" stroke="#e2e8f0" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="ticks" id="ticks"></div>
+<div class="days" id="days"></div>
+<footer><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <span id="status"></span></footer>
+
+<script>
+// Settings come from the URL fragment, e.g. index.html#lat=52.52&lon=13.405,
+// so the browser never sends them to the server that hosts this page.
+// The 24-hour window starts at the current hour, so refresh twice an hour.
+const REFRESH_MINUTES = 30;
+
+// Per unit system: Open-Meteo's units, the units shown, when an hour counts
+// as wet, and the rain that fills the chart's bar height (unless an hour is
+// wetter). Precipitation amounts are rounded to `digits` decimals.
+const UNITS = {
+  metric: { temperature_unit: "celsius", precipitation_unit: "mm",
+            temp: "°C", precip: "mm", wet: 0.1, full: 1, digits: 0 },
+  imperial: { temperature_unit: "fahrenheit", precipitation_unit: "inch",
+              temp: "°F", precip: "in", wet: 0.1 / 25.4, full: 1 / 25.4, digits: 1 },
+};
+
+// The settings, or an error message for the page to show instead.
+function settings() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const lat = Number(params.get("lat")), lon = Number(params.get("lon"));
+  const units = params.get("units") || "metric";
+  if (!params.get("lat") || !params.get("lon") || !(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) {
+    return { error: "Add your location to the URL: …/#lat=52.52&lon=13.405" };
+  }
+  if (!Object.hasOwn(UNITS, units)) return { error: "units must be metric or imperial" };
+  return { lat, lon, unit: UNITS[units] };
+}
+
+const SETTINGS = settings();
+const UNIT = SETTINGS.unit;
+
+// Weather icons (stroke SVG), picked by WMO weather code.
+const CLOUD = '<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 11.1 3.5 3.5 0 0 0 7 18z"/>';
+const SMALL_CLOUD = '<path d="M7 14h10a3.5 3.5 0 0 0 .4-6.98A5 5 0 0 0 7.6 8.1 3 3 0 0 0 7 14z"/>';
+const ICONS = {
+  sun: ["#fbbf24", '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'],
+  partly: ["#cbd5e1", '<g stroke="#fbbf24"><circle cx="8" cy="8" r="2.6"/><path d="M8 3.5v1.2M3.5 8h1.2M4.8 4.8l.9.9M11.2 4.8l-.9.9"/></g><path d="M9 19h8a3.5 3.5 0 0 0 .4-6.98A5 5 0 0 0 9.4 13 3 3 0 0 0 9 19z"/>'],
+  cloud: ["#cbd5e1", CLOUD],
+  fog: ["#cbd5e1", '<path d="M4 9h16M4 13h16M6 17h12"/>'],
+  rain: ["#7dd3fc", SMALL_CLOUD + '<path d="M9 17l-1 3M13 17l-1 3M17 17l-1 3"/>'],
+  snow: ["#e2e8f0", SMALL_CLOUD + '<path d="M9 17.5v.1M12.5 20v.1M16 17.5v.1" stroke-width="2.6"/>'],
+  storm: ["#fbbf24", SMALL_CLOUD + '<path d="M13 15l-3 4h4l-3 4"/>'],
+};
+const CODES = [  // [highest code, icon, description]
+  [1, "sun", "Clear"], [2, "partly", "Partly cloudy"], [3, "cloud", "Overcast"],
+  [48, "fog", "Fog"], [67, "rain", "Rain"], [77, "snow", "Snow"],
+  [82, "rain", "Rain showers"], [86, "snow", "Snow showers"], [99, "storm", "Thunderstorm"],
+];
+
+function icon(code, size = 18) {
+  const [, name, text] = CODES.find(([max]) => code <= max) || CODES[2];
+  const [color, shapes] = ICONS[name];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}"
+    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${text}"><title>${text}</title>${shapes}</svg>`;
+}
+
+const hour = (time) => time.slice(11, 13);            // "2026-12-09T15:00" → "15"
+const deg = (t) => `${Math.round(t)}°`;
+
+// Rain or snow in the next 24 hours: the wet hours, what falls and how much.
+function precipitation(h) {
+  const wet = h.precipitation.map((p, i) => (p >= UNIT.wet ? i : -1)).filter((i) => i >= 0);
+  const snowy = wet.filter((i) => h.snowfall[i] > 0).length;
+  const kind = !snowy ? "rain" : snowy === wet.length ? "snow" : "rain/snow";
+  const total = h.precipitation.reduce((a, b) => a + b, 0);
+  const smallest = 10 ** -UNIT.digits;   // 1 mm or 0.1 in
+  const amount = total < smallest ? `&lt;${smallest} ${UNIT.precip}` : `${total.toFixed(UNIT.digits)} ${UNIT.precip}`;
+  return { wet, kind, amount };
+}
+
+// When it rains or snows; how much is in the chart's legend.
+function summary(h, d, { wet, kind }) {
+  const today = `<span class="muted">Today ${deg(d.temperature_2m_min[0])} / ${deg(d.temperature_2m_max[0])}</span>`;
+  if (!wet.length) return `<strong>Dry for the next 24 hours</strong><br>${today}`;
+  const first = wet[0], last = wet[wet.length - 1];
+  const from = first === 0 ? "" : ` from ${hour(h.time[first])}:00`;
+  const until = last + 1 < h.time.length ? ` until ${hour(h.time[last + 1])}:00` : "";
+  return `<strong>${kind[0].toUpperCase()}${kind.slice(1)}${from}${until}</strong><br>${today}`;
+}
+
+// Each hour is a slot of the 240-wide chart; line points, bars and the time
+// labels sit at the slot's centre.
+function chart(h, { wet, kind, amount }) {
+  const n = h.time.length, slot = 240 / n, x = (i) => ((i + 0.5) * slot).toFixed(1);
+  const tMin = Math.min(...h.temperature_2m), tMax = Math.max(...h.temperature_2m);
+  // Doubles as the chart's legend: a swatch of the line and of the bars.
+  // The only place that names the unit; ticks and days show just "°".
+  document.getElementById("legend").innerHTML =
+    `<span class="key"><i class="line"></i>${Math.round(tMin)} to ${Math.round(tMax)} ${UNIT.temp}</span> · ` +
+    `<span class="key rain"><i class="bar"></i>${wet.length ? `${amount} ${kind}` : "dry"}</span>`;
+  const y = (t) => (6 + (tMax + 1 - t) / (tMax - tMin + 2) * 48).toFixed(1);
+  const line = "M" + h.temperature_2m.map((t, i) => `${x(i)} ${y(t)}`).join(" L");
+  document.getElementById("temp-line").setAttribute("d", line);
+  document.getElementById("temp-area").setAttribute("d", `${line} L${x(n - 1)} 60 L${x(0)} 60 Z`);
+  const scale = 24 / Math.max(UNIT.full, ...h.precipitation);   // full or the wettest hour = 24 px
+  const width = slot * 0.7;
+  document.getElementById("rain-bars").setAttribute("d", h.precipitation.map((p, i) => {
+    const height = (p * scale).toFixed(1);
+    return p >= UNIT.wet ? `M${(x(i) - width / 2).toFixed(1)} 60 v-${height} h${width.toFixed(1)} v${height} Z` : "";
+  }).join(" "));
+  document.getElementById("ticks").innerHTML = h.time
+    .map((t, i) => (i % 3 ? "" : `<div style="left:${((i + 0.5) / n * 100).toFixed(1)}%"><strong>${deg(h.temperature_2m[i])}</strong><div class="muted">${hour(t)}</div></div>`))
+    .join("");
+}
+
+function days(d) {
+  const lo = Math.min(...d.temperature_2m_min), hi = Math.max(...d.temperature_2m_max);
+  const pct = (t) => ((t - lo) / (hi - lo || 1) * 100).toFixed(1);
+  document.getElementById("days").innerHTML = d.time.map((date, i) => {
+    const name = i === 0 ? "Today" : new Date(`${date}T12:00`).toLocaleDateString("en-GB", { weekday: "short" });
+    const min = d.temperature_2m_min[i], max = d.temperature_2m_max[i];
+    const pop = d.precipitation_probability_max[i];
+    return `<div class="day"><span>${name}</span>${icon(d.weather_code[i])}
+      <span class="num rain">${pop >= 30 ? Math.round(pop) + "%" : ""}</span>
+      <span class="num muted">${deg(min)}</span>
+      <span class="range"><span style="left:${pct(min)}%;width:${pct(max) - pct(min)}%"></span></span>
+      <strong>${deg(max)}</strong></div>`;
+  }).join("");
+}
+
+async function update() {
+  const status = document.getElementById("status");
+  try {
+    const response = await fetch("https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
+      latitude: SETTINGS.lat, longitude: SETTINGS.lon, timezone: "auto",   // the location's time zone
+      temperature_unit: UNIT.temperature_unit, precipitation_unit: UNIT.precipitation_unit,
+      hourly: "temperature_2m,precipitation,snowfall,weather_code",
+      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+      forecast_days: 7, forecast_hours: 24,
+    }));
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const h = data.hourly, d = data.daily, precip = precipitation(h);
+    // Icon of the worst weather to come: WMO codes grow with severity.
+    document.getElementById("now-icon").innerHTML = icon(Math.max(...h.weather_code), 22);
+    document.getElementById("summary").className = "";
+    document.getElementById("summary").innerHTML = summary(h, d, precip);
+    chart(h, precip);
+    days(d);
+    status.textContent = "updated " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  } catch (error) {
+    // Keep the last forecast on screen; only say that it is not fresh.
+    status.textContent = `update failed (${error.message})`;
+  }
+}
+
+if (SETTINGS.error) {
+  document.getElementById("summary").textContent = SETTINGS.error;
+} else {
+  update();
+  setInterval(update, REFRESH_MINUTES * 60 * 1000);
+}
+</script>
+</body>
+</html>
