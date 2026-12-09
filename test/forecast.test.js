@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { UNITS, chart, days, forecastUrl, icon, parseSettings, precipitation, summary } from "../src/forecast.js";
+import { UNITS, chart, days, forecastUrl, icon, parseSettings, precipitation, summary, worstWeatherIcon } from "../src/forecast.js";
 
 const { metric, imperial } = UNITS;
 
@@ -91,6 +91,13 @@ describe("icon", () => {
 
   it("takes a size", () => {
     assert.match(icon(0, 22), /width="22" height="22"/);
+  });
+});
+
+describe("worstWeatherIcon", () => {
+  it("shows the worst weather of the 24 hours", () => {
+    const h = hourly([0, 0, 0], { weather_code: [0, 95, 61] });
+    assert.equal(worstWeatherIcon(h), icon(95, 22));
   });
 });
 

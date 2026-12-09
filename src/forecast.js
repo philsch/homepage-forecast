@@ -1,7 +1,5 @@
-// Everything the page computes, as functions without side effects: they take
-// the forecast and the settings as arguments and return values or HTML
-// strings. main.js puts the results on the page, so these can be unit tested
-// without a browser.
+// Turns the settings and Open-Meteo's forecast into what the page shows: the
+// request URL, the summary, the 24-hour chart and the seven day rows.
 
 // Per unit system: Open-Meteo's units, the units shown, when an hour counts
 // as wet, and the rain that fills the chart's bar height (unless an hour is
@@ -75,6 +73,16 @@ export function icon(code, size = 18) {
   const [color, shapes] = ICONS[name];
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}"
     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${text}"><title>${text}</title>${shapes}</svg>`;
+}
+
+/**
+ * The icon for the worst weather in the next 24 hours. WMO weather codes grow
+ * with severity, so that is the highest code.
+ * @param {object} h Open-Meteo's hourly forecast.
+ * @returns {string} The icon's SVG, 22 px.
+ */
+export function worstWeatherIcon(h) {
+  return icon(Math.max(...h.weather_code), 22);
 }
 
 /** The hour of an Open-Meteo time: "2026-12-09T15:00" → "15". */

@@ -1,13 +1,13 @@
 // Runs the page: reads the settings, fetches the forecast and puts what
 // forecast.js computes from it on the page.
-import { chart, days, forecastUrl, icon, parseSettings, precipitation, summary } from "./forecast.js";
+import { chart, days, forecastUrl, parseSettings, precipitation, summary, worstWeatherIcon } from "./forecast.js";
 
 // The 24-hour window starts at the current hour, so refresh twice an hour.
 const REFRESH_MINUTES = 30;
 
 const SETTINGS = parseSettings(location.hash);
 
-let updatedAt = 0; // when the last update succeeded, in ms since 1970
+let updatedAt = 0; // when the last update succeeded
 
 /**
  * Fetches the forecast and redraws the page. On failure the last forecast
@@ -20,8 +20,7 @@ async function update() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     const h = data.hourly, d = data.daily, precip = precipitation(h, SETTINGS.unit);
-    // Icon of the worst weather to come: WMO codes grow with severity.
-    document.getElementById("now-icon").innerHTML = icon(Math.max(...h.weather_code), 22);
+    document.getElementById("now-icon").innerHTML = worstWeatherIcon(h);
     document.getElementById("summary").className = "";
     document.getElementById("summary").innerHTML = summary(h, d, precip);
     const c = chart(h, precip, SETTINGS.unit);

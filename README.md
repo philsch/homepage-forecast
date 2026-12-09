@@ -67,8 +67,7 @@ npm run build   # writes dist/index.html
 ```
 
 Open `dist/index.html#lat=52.52&lon=13.405` in a browser to try the built
-page. `src/index.html` runs unbuilt too, but browsers load its script only over
-HTTP, for example with `python3 -m http.server -d src`.
+page.
 
 GitHub Actions runs the checks for every pull request and publishes the built
 page on GitHub Pages for every push to `main`.
