@@ -19,8 +19,9 @@ async function bundle() {
 
 const [html, code] = await Promise.all([readFile("src/index.html", "utf8"), bundle()]);
 if (html.split(TAG).length !== 2) throw new Error(`src/index.html must contain ${TAG} exactly once`);
-// Inside an inline <script>, these change where the browser ends it.
-if (/<\/?script|<!--/i.test(code)) throw new Error("The script must not contain </script, <!-- or <script");
+// Inside an inline <script>, "</script" ends it early, and "<!--" lets a later
+// "<script" stop the real "</script>" from ending it. "<script" alone is fine.
+if (/<\/script|<!--/i.test(code)) throw new Error("The script must not contain </script or <!--");
 await mkdir("dist", { recursive: true });
 // A function as replacement, so "$" in the code is not read as a pattern.
 await writeFile("dist/index.html", html.replace(TAG, () => `<script>\n${code}</script>`));
