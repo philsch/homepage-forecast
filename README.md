@@ -5,6 +5,11 @@ widget: when it rains in the next 24 hours, a 24-hour temperature curve and
 the next seven days. A single static page, no API key, data from
 [Open-Meteo](https://open-meteo.com/).
 
+See the **[live demo](https://philsch.github.io/homepage-forecast/demo.html)**
+for what the widget looks like in a gethomepage-style dashboard.
+
+[![The widget for Bergen, Longyearbyen and Dubai](docs/demo.png)](https://philsch.github.io/homepage-forecast/demo.html)
+
 ## Usage
 
 Add a service with an iframe widget to your `services.yaml` and put your
@@ -41,9 +46,9 @@ coordinates and your IP address.
 ## Self-hosting
 
 The page is a single file, `index.html`, with no other files to load. To serve
-it yourself instead, download it from
-<https://philsch.github.io/homepage-forecast/index.html> (or build it, see
-below), put it on any static web server and use its URL in `src`, keeping the
+it yourself instead, download it (right-click
+<https://philsch.github.io/homepage-forecast/index.html> and choose "Save link
+as…"), put it on any static web server and use your URL in `src`, keeping the
 `#` settings.
 
 ## Development
@@ -51,26 +56,32 @@ below), put it on any static web server and use its URL in `src`, keeping the
 The source is split so that it can be unit tested; a build puts it back
 together into the single page:
 
-| Path               | Content                                                    |
-| ------------------ | ---------------------------------------------------------- |
-| `src/index.html`   | Markup and CSS                                             |
-| `src/forecast.js`  | What the page computes, as functions without side effects  |
-| `src/main.js`      | Reads the settings, fetches, puts the results on the page  |
-| `test/`            | Unit tests for `forecast.js` (Node's built-in test runner) |
-| `scripts/build.js` | Inlines the scripts into `dist/index.html`                 |
+| Path               | Content                                                     |
+| ------------------ | ----------------------------------------------------------- |
+| `src/index.html`   | Markup and CSS                                              |
+| `src/forecast.js`  | What the page computes, as functions without side effects   |
+| `src/main.js`      | Reads the settings, fetches, puts the results on the page   |
+| `src/demo.html`    | Demo page: the widget for several places, in frames         |
+| `test/`            | Unit tests for `forecast.js` (Node's built-in test runner)  |
+| `scripts/build.js` | Inlines the scripts into `dist/index.html`; copies the demo |
+| `scripts/serve.js` | Serves `src/` or `dist/` on localhost, to try the pages     |
 
 ```sh
 npm ci
 npm test        # unit tests
 npm run lint    # ESLint (scripts), Stylelint (CSS), HTMLHint (markup)
-npm run build   # writes dist/index.html
+npm run build   # writes dist/index.html and dist/demo.html
+npm run demo    # serves src/ on http://localhost:8080/demo.html
 ```
 
-Open `dist/index.html#lat=52.52&lon=13.405` in a browser to try the built
-page.
+`npm run demo` serves the source without a build, so a change shows after a
+reload. <http://localhost:8080/demo.html> is the demo, with live weather for
+places that differ a lot, and
+`http://localhost:8080/index.html#lat=52.52&lon=13.405` the widget alone. `npm run demo -- dist` serves the built pages instead; set
+`PORT` to use another port.
 
 GitHub Actions runs the checks for every pull request and publishes the built
-page on GitHub Pages for every push to `main`.
+pages on GitHub Pages for every push to `main`.
 
 ## Data
 
@@ -78,6 +89,11 @@ Weather data by [Open-Meteo](https://open-meteo.com/), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its free API is for
 non-commercial use. This project is not affiliated with gethomepage or
 Open-Meteo.
+
+## AI assistance
+
+Much of this code was written with Claude Code, an AI coding assistant. Every
+change is reviewed and tested by the maintainer before it is merged.
 
 ## License
 

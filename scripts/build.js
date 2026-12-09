@@ -1,7 +1,8 @@
 // Builds dist/index.html: src/index.html with src/main.js and its imports
 // bundled and inlined, so the page stays a single file to host or copy.
 // Rollup keeps the comments, so the built page is as readable as the source.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+// Also copies the demo page, src/demo.html, which frames index.html.
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { rollup } from "rollup";
 
 const TAG = '<script type="module" src="main.js"></script>';
@@ -25,4 +26,5 @@ if (/<\/script|<!--/i.test(code)) throw new Error("The script must not contain <
 await mkdir("dist", { recursive: true });
 // A function as replacement, so "$" in the code is not read as a pattern.
 await writeFile("dist/index.html", html.replace(TAG, () => `<script>\n${code}</script>`));
-console.log("Built dist/index.html");
+await copyFile("src/demo.html", "dist/demo.html");
+console.log("Built dist/index.html and dist/demo.html");

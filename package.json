@@ -9,7 +9,8 @@
     "lint": "npm run lint:js && npm run lint:css && npm run lint:html",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"src/**/*.html\"",
-    "lint:html": "htmlhint \"src/**/*.html\""
+    "lint:html": "htmlhint \"src/**/*.html\"",
+    "demo": "node scripts/serve.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
