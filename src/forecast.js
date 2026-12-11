@@ -66,12 +66,14 @@ const CODES = [ // [highest code, icon, description]
 ];
 
 /**
- * The icon to show at night: the moon takes the sun's place, and any other
- * weather looks the same as by day.
+ * The icon for some weather by day or by night. At night the moon takes the
+ * sun's place; any other weather looks the same as by day.
  * @param {string} name The day icon's name in ICONS.
- * @returns {string} The night icon's name in ICONS.
+ * @param {boolean} night Whether it is night.
+ * @returns {string} The name in ICONS of the icon to show.
  */
-function atNight(name) {
+function dayOrNightIcon(name, night) {
+  if (!night) return name;
   return { sun: "moon", partly: "partlyNight" }[name] || name;
 }
 
@@ -84,7 +86,7 @@ function atNight(name) {
  */
 export function icon(code, size = 18, night = false) {
   const [, name, text] = CODES.find(([max]) => code <= max) || CODES[2];
-  const [color, shapes] = ICONS[night ? atNight(name) : name];
+  const [color, shapes] = ICONS[dayOrNightIcon(name, night)];
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}"
     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${text}"><title>${text}</title>${shapes}</svg>`;
 }
