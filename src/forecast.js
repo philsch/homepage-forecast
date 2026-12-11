@@ -38,7 +38,7 @@ export function forecastUrl({ lat, lon, unit }) {
   return "https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
     latitude: lat, longitude: lon, timezone: "auto", // the location's time zone
     temperature_unit: unit.temperature_unit, precipitation_unit: unit.precipitation_unit,
-    hourly: "temperature_2m,precipitation,snowfall,weather_code",
+    hourly: "temperature_2m,precipitation,snowfall,weather_code,is_day",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
     forecast_days: 7, forecast_hours: 24,
   });
@@ -50,6 +50,8 @@ const SMALL_CLOUD = '<path d="M7 14h10a3.5 3.5 0 0 0 .4-6.98A5 5 0 0 0 7.6 8.1 3
 const ICONS = {
   sun: ["#fbbf24", '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'],
   partly: ["#cbd5e1", '<g stroke="#fbbf24"><circle cx="8" cy="8" r="2.6"/><path d="M8 3.5v1.2M3.5 8h1.2M4.8 4.8l.9.9M11.2 4.8l-.9.9"/></g><path d="M9 19h8a3.5 3.5 0 0 0 .4-6.98A5 5 0 0 0 9.4 13 3 3 0 0 0 9 19z"/>'],
+  moon: ["#e2e8f0", '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>'],
+  partlyNight: ["#cbd5e1", '<path stroke="#e2e8f0" d="M11.5 7.2A3.4 3.4 0 1 1 7.3 3a2.7 2.7 0 0 0 4.2 4.2z"/><path d="M9 19h8a3.5 3.5 0 0 0 .4-6.98A5 5 0 0 0 9.4 13 3 3 0 0 0 9 19z"/>'],
   cloud: ["#cbd5e1", CLOUD],
   fog: ["#cbd5e1", '<path d="M4 9h16M4 13h16M6 17h12"/>'],
   rain: ["#7dd3fc", SMALL_CLOUD + '<path d="M9 17l-1 3M13 17l-1 3M17 17l-1 3"/>'],
@@ -62,15 +64,18 @@ const CODES = [ // [highest code, icon, description]
   [82, "rain", "Rain showers"], [86, "snow", "Snow showers"], [99, "storm", "Thunderstorm"],
 ];
 
+const NIGHT = { sun: "moon", partly: "partlyNight" };
+
 /**
  * The icon for a WMO weather code. Unknown codes show as overcast.
  * @param {number} code The WMO weather code.
  * @param {number} [size] Width and height in px.
+ * @param {boolean} [night] Show a moon instead of the sun.
  * @returns {string} The icon's SVG, labelled with the weather's description.
  */
-export function icon(code, size = 18) {
+export function icon(code, size = 18, night = false) {
   const [, name, text] = CODES.find(([max]) => code <= max) || CODES[2];
-  const [color, shapes] = ICONS[name];
+  const [color, shapes] = ICONS[(night && NIGHT[name]) || name];
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}"
     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${text}"><title>${text}</title>${shapes}</svg>`;
 }
@@ -132,6 +137,8 @@ export function summary(h, d, { wet, kind }) {
 /**
  * The 24-hour chart, its legend and its time labels. Each hour is a slot of
  * the 240-wide chart; line points, bars and time labels sit at its centre.
+ * Every third hour gets a label: that hour's weather icon (a moon at night),
+ * temperature and time.
  * @param {object} h Open-Meteo's hourly forecast.
  * @param {{wet: number[], kind: string, amount: string}} precip From precipitation().
  * @param {object} unit The unit system, from UNITS.
@@ -157,7 +164,8 @@ export function chart(h, { wet, kind, amount }, unit) {
     return p >= unit.wet ? `M${(x(i) - width / 2).toFixed(1)} 60 v-${height} h${width.toFixed(1)} v${height} Z` : "";
   }).join(" ");
   const ticks = h.time
-    .map((t, i) => (i % 3 ? "" : `<div style="left:${((i + 0.5) / n * 100).toFixed(1)}%"><strong>${deg(h.temperature_2m[i])}</strong><div class="muted">${hour(t)}</div></div>`))
+    .map((t, i) => (i % 3 ? "" : `<div style="left:${((i + 0.5) / n * 100).toFixed(1)}%">${icon(h.weather_code[i], 16, !h.is_day[i])}` +
+      `<strong>${deg(h.temperature_2m[i])}</strong><div class="muted">${hour(t)}</div></div>`))
     .join("");
   return { legend, line, area, bars, ticks };
 }
