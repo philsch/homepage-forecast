@@ -65,7 +65,15 @@ const CODES = [ // [highest code, icon, description]
   [82, "rain", "Rain showers"], [86, "snow", "Snow showers"], [99, "storm", "Thunderstorm"],
 ];
 
-const NIGHT = { sun: "moon", partly: "partlyNight" };
+/**
+ * The icon to show at night: the moon takes the sun's place, and any other
+ * weather looks the same as by day.
+ * @param {string} name The day icon's name in ICONS.
+ * @returns {string} The night icon's name in ICONS.
+ */
+function atNight(name) {
+  return { sun: "moon", partly: "partlyNight" }[name] || name;
+}
 
 /**
  * The icon for a WMO weather code. Unknown codes show as overcast.
@@ -76,7 +84,7 @@ const NIGHT = { sun: "moon", partly: "partlyNight" };
  */
 export function icon(code, size = 18, night = false) {
   const [, name, text] = CODES.find(([max]) => code <= max) || CODES[2];
-  const [color, shapes] = ICONS[(night && NIGHT[name]) || name];
+  const [color, shapes] = ICONS[night ? atNight(name) : name];
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}"
     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${text}"><title>${text}</title>${shapes}</svg>`;
 }
