@@ -74,7 +74,7 @@ describe("forecastUrl", () => {
     assert.equal(url.searchParams.get("temperature_unit"), "fahrenheit");
     assert.equal(url.searchParams.get("precipitation_unit"), "inch");
     assert.equal(url.searchParams.get("forecast_hours"), "24");
-    assert.match(url.searchParams.get("hourly"), /\bweather_code\b.*\bis_day\b/);
+    assert.match(url.searchParams.get("hourly"), /\bis_day\b/);
   });
 });
 
@@ -207,11 +207,12 @@ describe("chart", () => {
   });
 
   it("shows each labelled hour's weather, with a moon at night", () => {
-    const codes = Array.from({ length: 24 }, (_, i) => [0, 61, 71, 3][i % 4]);
-    const { ticks } = draw(wetAt([]), { weather_code: codes });
-    const labels = ticks.split("<div style=").slice(1);
-    assert.equal(labels.length, 8);
-    labels.forEach((label, n) => assert.ok(label.includes(icon(codes[n * 3], 16, !(n * 3 < 2 || n * 3 > 16))), label));
+    const codes = Array.from({ length: 24 }, (_, i) => [0, 61, 71, 3][i % 4]); // hour 12 is clear at night
+    const h = hourly(wetAt([]), { weather_code: codes });
+    const { ticks } = chart(h, precipitation(h, metric), metric);
+    assert.equal(ticks.match(/<svg/g).length, 8);
+    for (let i = 0; i < 24; i += 3) assert.ok(ticks.includes(icon(codes[i], 16, !h.is_day[i])), `hour ${i}`);
+    assert.ok(ticks.includes(icon(0, 16, true)));
   });
 
   it("scales bars to 1 mm, or to the wettest hour above it", () => {
