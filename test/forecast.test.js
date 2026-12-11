@@ -18,6 +18,7 @@ function hourly(precip, extra = {}) {
     precipitation: precip,
     snowfall: precip.map(() => 0),
     weather_code: precip.map(() => 3),
+    is_day: precip.map((_, i) => Number(i < 2 || i > 16)), // 15:00 and 16:00, then 8:00 on
     ...extra,
   };
 }
@@ -73,6 +74,7 @@ describe("forecastUrl", () => {
     assert.equal(url.searchParams.get("temperature_unit"), "fahrenheit");
     assert.equal(url.searchParams.get("precipitation_unit"), "inch");
     assert.equal(url.searchParams.get("forecast_hours"), "24");
+    assert.match(url.searchParams.get("hourly"), /\bis_day\b/);
   });
 });
 
@@ -83,6 +85,13 @@ describe("icon", () => {
     assert.match(icon(61), /aria-label="Rain"/);
     assert.match(icon(85), /aria-label="Snow showers"/);
     assert.match(icon(99), /aria-label="Thunderstorm"/);
+  });
+
+  it("shows a moon at night instead of the sun", () => {
+    assert.notEqual(icon(0, 18, true), icon(0));
+    assert.notEqual(icon(2, 18, true), icon(2));
+    assert.match(icon(0, 18, true), /aria-label="Clear"/);
+    assert.equal(icon(61, 18, true), icon(61));
   });
 
   it("shows unknown codes as overcast", () => {
@@ -195,6 +204,15 @@ describe("chart", () => {
     assert.equal(bars.match(/M/g).length, 2);
     assert.equal(ticks.match(/class="muted"/g).length, 8);
     assert.match(ticks, /<div class="muted">15<\/div>/);
+  });
+
+  it("shows each labelled hour's weather, with a moon at night", () => {
+    const codes = Array.from({ length: 24 }, (_, i) => [0, 61, 71, 3][i % 4]); // hour 12 is clear at night
+    const h = hourly(wetAt([]), { weather_code: codes });
+    const { ticks } = chart(h, precipitation(h, metric), metric);
+    assert.equal(ticks.match(/<svg/g).length, 8);
+    for (let i = 0; i < 24; i += 3) assert.ok(ticks.includes(icon(codes[i], 16, !h.is_day[i])), `hour ${i}`);
+    assert.ok(ticks.includes(icon(0, 16, true)));
   });
 
   it("scales bars to 1 mm, or to the wettest hour above it", () => {
